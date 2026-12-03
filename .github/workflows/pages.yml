@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/build_gh_pages.py --output dist-pages
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist-pages
 
