@@ -1,0 +1,87 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-cadence}
+      POSTGRES_USER: ${DB_USER:-cadence}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in production .env}
+    volumes:
+      - cadence_prod_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-cadence} -d ${DB_NAME:-cadence}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-cadence}
+      DB_USER: ${DB_USER:-cadence}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in production .env}
+      PORT: 8081
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:?Set APP_PUBLIC_URL e.g. https://app.example.com}
+      APP_API_URL: ${APP_API_URL:?Set APP_API_URL e.g. https://app.example.com}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?Set CORS_ALLOWED_ORIGINS}
+      PUBLIC_REGISTRATION_ENABLED: ${PUBLIC_REGISTRATION_ENABLED:-false}
+      BILLING_CHECKOUT_ENABLED: ${BILLING_CHECKOUT_ENABLED:-false}
+      PRIVILEGED_MFA_REQUIRED: ${PRIVILEGED_MFA_REQUIRED:-true}
+      TRUST_CF_CONNECTING_IP: ${TRUST_CF_CONNECTING_IP:-false}
+      RATE_LIMIT_HASH_SECRET: ${RATE_LIMIT_HASH_SECRET:?Set RATE_LIMIT_HASH_SECRET}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?Set MFA_ENCRYPTION_KEY}
+      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-}
+      WEBAUTHN_RP_NAME: ${WEBAUTHN_RP_NAME:-Cadence}
+      MAIL_ENABLED: ${MAIL_ENABLED:-true}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM}
+      MAIL_HOST: ${MAIL_HOST:?Set MAIL_HOST}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_AUTH: ${MAIL_AUTH:-true}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-true}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      RAZORPAY_PLAN_ESSENTIAL_MONTHLY: ${RAZORPAY_PLAN_ESSENTIAL_MONTHLY:-}
+      RAZORPAY_PLAN_ESSENTIAL_ANNUAL: ${RAZORPAY_PLAN_ESSENTIAL_ANNUAL:-}
+      RAZORPAY_PLAN_PLUS_MONTHLY: ${RAZORPAY_PLAN_PLUS_MONTHLY:-}
+      RAZORPAY_PLAN_PLUS_ANNUAL: ${RAZORPAY_PLAN_PLUS_ANNUAL:-}
+      RAZORPAY_PLAN_PRO_MONTHLY: ${RAZORPAY_PLAN_PRO_MONTHLY:-}
+      RAZORPAY_PLAN_PRO_ANNUAL: ${RAZORPAY_PLAN_PRO_ANNUAL:-}
+      RAZORPAY_PLAN_STUDENT_ESSENTIAL_ANNUAL: ${RAZORPAY_PLAN_STUDENT_ESSENTIAL_ANNUAL:-}
+      SHEERID_PROGRAM_URL: ${SHEERID_PROGRAM_URL:-}
+      SHEERID_WEBHOOK_SECRET: ${SHEERID_WEBHOOK_SECRET:-}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      CADENCE_DOMAIN: ${CADENCE_DOMAIN:?Set CADENCE_DOMAIN e.g. app.example.com}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/public:/srv/cadence:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  cadence_prod_pgdata:
+  caddy_data:
+  caddy_config:

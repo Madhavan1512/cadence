@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+!.env.local.example
+target/
+node_modules/
+.DS_Store
+*.log
+.idea/
+.vscode/
+
+__pycache__/
+*.pyc
+backups/
+dist/
+dist-pages/

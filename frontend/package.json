@@ -1,0 +1,6 @@
+{
+  "name": "cadence-frontend-checks",
+  "private": true,
+  "type": "module",
+  "scripts": { "test:planner": "node --test tests/*.test.mjs" }
+}

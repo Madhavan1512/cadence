@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /app.html
+Disallow: /support.html
+Disallow: /admin.html
+Disallow: /login.html
+Disallow: /register.html
+Disallow: /verify-email.html
+Disallow: /forgot-password.html
+Disallow: /reset-password.html
+Disallow: /terms.html
+Disallow: /privacy.html
+# Add a Sitemap line after the production hostname and legal brand are confirmed.
+Disallow: /student-verification.html

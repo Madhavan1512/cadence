@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Student offer eligibility · Student eligibility</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/app-extra.css"><link rel="stylesheet" href="/assets/premium-theme.css">
+</head>
+<body class="auth-page">
+  <a class="brand auth-brand" href="/">your workspace<span>·</span></a>
+  <main class="auth-card auth-card-wide">
+    <a class="back-link" href="/app.html">← Back to workspace</a>
+    <p class="eyebrow">STUDENT OFFER</p>
+    <h1>Verify student eligibility</h1>
+    <p>Student pricing is intended for people aged 18 or older who are currently enrolled in higher education. Verification must confirm both requirements.</p>
+    <section class="panel">
+      <h2>How verification will work</h2>
+      <ul>
+        <li><strong>SheerID:</strong> preferred where its programme supports the student's country and institution category.</li>
+        <li><strong>India:</strong> DigiLocker/NAD may validate an academic award when the record exists and the student gives explicit consent. A separate current-enrolment check is still required.</li>
+        <li><strong>Institution email:</strong> may help as a supporting signal, but an email domain alone will not unlock the discount.</li>
+      </ul>
+      <p class="microcopy">Never share an Aadhaar number, DigiLocker password, OTP, UPI PIN or banking credential with the service. A future provider flow must collect only the minimum information needed and explain its use before consent.</p>
+    </section>
+    <section class="panel" aria-live="polite">
+      <h2>Your current status</h2>
+      <p id="student-status">Checking account status…</p>
+      <p id="provider-status" class="muted"></p>
+      <form id="student-start-form" class="stack-form" hidden>
+        <label>Country code (2 letters)<input name="countryCode" maxlength="2" value="IN" required></label>
+        <label>Higher-education institution<input name="institutionName" maxlength="200" required placeholder="University or college name"></label>
+        <label class="check-label"><input type="checkbox" name="consentAccepted" required><span>I am 18 or older, currently enrolled in higher education, and consent to verification through SheerID.</span></label>
+        <button class="button" type="submit">Start SheerID verification</button>
+        <p class="form-notice" role="status"></p>
+      </form>
+    </section>
+    <a class="button button-full" href="/index.html#pricing">Compare plans</a>
+    <p class="microcopy" id="student-footer-note">Student verification activates automatically once SheerID or DigiLocker/NAD partner credentials are configured on the server.</p>
+  </main>
+  <script type="module" src="/assets/student-verification.js"></script>
+</body>
+</html>
